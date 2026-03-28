@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZnakDrogowy.hub | v8.9 Titan Full Fixed</title>
+    <style>
+        :root {
+            --bg: #010409; --card: #0d1117; --accent: #007bff; 
+            --accent-glow: rgba(0, 123, 255, 0.4);
+            --text-main: #f0f6fc; --text-dim: #8b949e; --border: #30363d;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --discord: #5865F2; --success: #2ea043;
+        }
+
+        body { margin: 0; font-family: var(--font-main); background-color: var(--bg); color: var(--text-main); transition: 0.3s; min-height: 100vh; overflow-x: hidden; }
+        
+        nav { padding: 12px 6%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); background: rgba(1, 4, 9, 0.9); backdrop-filter: blur(15px); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-weight: 900; font-size: 1.4rem; letter-spacing: -1px; cursor: pointer; }
+        .logo span { color: var(--accent); }
+
+        .btn { background: var(--card); border: 1px solid var(--border); color: var(--text-main); padding: 8px 18px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        .btn:hover { border-color: var(--accent); background: #1f242c; transform: translateY(-2px); box-shadow: 0 5px 15px var(--accent-glow); }
+        .btn-primary { background: var(--accent); color: white; border: none; }
+        .btn-discord { background: var(--discord); color: white; border: none; }
+
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(10px); animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-box { background: var(--card); padding: 40px; border-radius: 28px; border: 1px solid var(--border); width: 90%; max-width: 450px; text-align: center; transform: scale(0.9); animation: pop 0.3s forwards; }
+        @keyframes pop { to { transform: scale(1); } }
+        .modal-box input { width: 100%; padding: 15px; margin: 15px 0; background: #000; border: 1px solid var(--border); color: #fff; border-radius: 12px; box-sizing: border-box; }
+
+        #lobby { display: grid; padding: 30px 6%; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; max-width: 1400px; margin: 0 auto; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 30px; cursor: pointer; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden; }
+        .card:hover { transform: translateY(-10px); border-color: var(--accent); background: #161b22; box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px var(--accent-glow); }
+        .card i { font-size: 2.5rem; margin-bottom: 20px; display: block; filter: drop-shadow(0 0 5px rgba(255,255,255,0.2)); }
+        
+        #smartInput { width: 100%; max-width: 800px; background: #0d1117; border: 2px solid var(--border); padding: 20px 30px; border-radius: 100px; font-size: 1.1rem; color: #fff; transition: 0.4s; box-shadow: 0 4px 20px rgba(0,0,0,0.3); box-sizing: border-box; }
+        #smartInput:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 25px var(--accent-glow); }
+
+        #app-view { display: none; padding: 40px 6%; max-width: 1000px; margin: 0 auto; animation: slideUp 0.5s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .glass-panel { background: var(--card); border: 1px solid var(--border); padding: 40px; border-radius: 32px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        textarea, input[type="text"], input[type="number"], select { width: 100%; background: #000; color: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 18px; font-family: monospace; font-size: 1rem; margin-bottom: 12px; box-sizing: border-box; }
+        
+        .res-big { font-size: 3rem; color: var(--accent); font-weight: 900; text-align: center; margin: 20px 0; text-shadow: 0 0 20px var(--accent-glow); }
+        .todo-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #000; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; }
+        
+        #changelogBtn { position: fixed; bottom: 30px; right: 30px; background: var(--card); border: 1px solid var(--border); padding: 12px 24px; border-radius: 100px; cursor: pointer; font-size: 0.8rem; font-weight: 800; color: var(--text-dim); transition: 0.3s; z-index: 900; }
+        #changelogBtn:hover { background: var(--accent); color: #fff; transform: scale(1.1); }
+        .preview-box { background: #000; padding: 20px; border-radius: 15px; border: 1px solid var(--border); min-height: 100px; overflow-x: auto; margin-top: 10px; }
+        
+        #toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--success); color: white; padding: 10px 30px; border-radius: 50px; font-weight: bold; opacity: 0; transition: 0.4s; z-index: 3000; pointer-events: none; }
+        #toast.show { opacity: 1; bottom: 120px; }
+    </style>
+</head>
+<body>
+
+<div id="toast">SKOPIOWANO!</div>
+
+<div id="loginOverlay" class="overlay" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box">
+        <h3 id="l-welc">Witaj w Hubie</h3>
+        <input type="text" id="userNameIn" placeholder="Twój nick...">
+        <button class="btn btn-primary" style="width:100%" id="btn-login-fin" onclick="finishLogin()">Zaloguj</button>
+    </div>
+</div>
+
+<div id="changelogOverlay" class="overlay" onclick="if(event.target===this)closeModals()">
+    <div class="modal-box" style="text-align: left;">
+        <h3 id="ch-h">Lista Zmian v8.9 Titan</h3>
+        <div id="ch-list" style="font-size: 0.9rem; line-height: 1.8; color: var(--text-dim);">
+            • <b>Shortener Logic:</b> Pełna obsługa skracania linków.<br>
+            • <b>Webhook Tool:</b> Dodano moduł wysyłania na Discord Webhook.<br>
+            • <b>Instant Lang:</b> Placeholdery zmieniają się natychmiast.<br>
+            • <b>Auto-Copy:</b> Poprawiono kopiowanie do schowka z powiadomieniem.
+        </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:20px;" onclick="closeModals()">Super</button>
+    </div>
+</div>
+
+<nav>
+    <div class="logo" onclick="goHome()">ZnakDrogowy<span>.hub</span></div>
+    <div style="display:flex; gap:12px; align-items:center;">
+        <span id="welcomeMsg" style="font-size:0.9rem; font-weight:700; color:var(--accent);"></span>
+        <a href="https://discord.gg/VahVbEXsY" target="_blank" class="btn btn-discord">Discord</a>
+        <button class="btn" id="authBtn" onclick="handleAuth()">Zaloguj</button>
+        <button class="btn" onclick="toggleLang()">PL / EN</button>
+    </div>
+</nav>
+
+<div id="main-content">
+    <div class="hero" style="padding: 80px 6% 40px; text-align: center;">
+        <h2 id="h-smart">Inteligentny Asystent</h2>
+        <input type="text" id="smartInput" oninput="analyzeInput(this.value)">
+    </div>
+    <div id="lobby"></div>
+</div>
+
+<div id="app-view">
+    <button class="btn" style="margin-bottom:30px; font-weight:800;" onclick="goHome()" id="b-back">← POWRÓT</button>
+    <div id="app-container" class="glass-panel"></div>
+</div>
+
+<div id="changelogBtn" onclick="document.getElementById('changelogOverlay').style.display='flex'">CHANGELOG v8.9</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    let lang = 'pl';
+    let user = localStorage.getItem('hubUser') || '';
+    let currentApp = null;
+    let stopwatchInterval, stopwatchTime = 0;
+
+    const apps = [
+        { id: 'note', icon: '📝', pl: ['Notatnik Cloud', 'Twoje myśli zapisane lokalnie.'], en: ['Cloud Notepad', 'Your thoughts saved locally.'] },
+        { id: 'todo', icon: '✅', pl: ['Lista Tasków', 'Ogarnij chaos. Dodawaj zadania.'], en: ['Task List', 'Manage the chaos.'] },
+        { id: 'text', icon: '🔧', pl: ['Text Wizard', 'Formatowanie i czyszczenie tekstu.'], en: ['Text Wizard', 'Format and clean text.'] },
+        { id: 'json', icon: '📦', pl: ['JSON Master', 'Upiększaj kod spaghetti.'], en: ['JSON Master', 'Beautify spaghetti code.'] },
+        { id: 'pass', icon: '🔐', pl: ['Generator Haseł', 'Bezpieczne hasła od ręki.'], en: ['Password Gen', 'Secure passwords instantly.'] },
+        { id: 'col', icon: '🎨', pl: ['Paleta Barw', 'Kolory HEX dla projektu.'], en: ['Color Palette', 'HEX colors for project.'] },
+        { id: 'b64', icon: '🔗', pl: ['Base64 Tool', 'Kodowanie i dekodowanie.'], en: ['Base64 Tool', 'Encode and decode.'] },
+        { id: 'diff', icon: '⚖️', pl: ['Diff Checker', 'Porównaj dwa teksty.'], en: ['Diff Checker', 'Compare two texts.'] },
+        { id: 'md', icon: '👁️', pl: ['Markdown Live', 'Podgląd Markdown do HTML.'], en: ['Markdown Live', 'Markdown to HTML preview.'] },
+        { id: 'calc', icon: '🧮', pl: ['Kalkulator', 'Szybkie obliczenia.'], en: ['Calculator', 'Quick calculations.'] },
+        { id: 'short', icon: '✂️', pl: ['Shortener', 'Szybkie skracanie linków.'], en: ['Shortener', 'URL shortener tool.'] },
+        { id: 'stop', icon: '⏱️', pl: ['Stoper', 'Precyzyjny pomiar czasu.'], en: ['Stopwatch', 'Precise time measure.'] },
+        { id: 'img', icon: '🖼️', pl: ['Image Preview', 'Podgląd obrazu z URL.'], en: ['Image Preview', 'Preview image from URL.'] },
+        { id: 'svg', icon: '📐', pl: ['SVG Preview', 'Podgląd kodu SVG.'], en: ['SVG Preview', 'SVG code preview.'] },
+        { id: 'hook', icon: '🤖', pl: ['Webhook Sender', 'Wyślij na Discord.'], en: ['Webhook Sender', 'Send to Discord.'] },
+        { id: 'unit', icon: '📏', pl: ['Konwerter Miar', 'Metry, stopy, cale, kg.'], en: ['Unit Converter', 'Meters, feet, inches, kg.'] },
+        { id: 'hash', icon: '🔑', pl: ['Hash Gen', 'SHA-256 dla tekstów.'], en: ['Hash Gen', 'SHA-256 for texts.'] }
+    ];
+
+    const dict = {
+        pl: { h_smart: "Inteligentny Asystent", b_back: "← POWRÓT", l_welc: "Witaj w Hubie", ch_h: "Lista Zmian v8.9 Titan", phs: ["Wklej coś...", "Dawaj ten kod...", "Zgadnę co z tym zrobić..."], login: "Zaloguj", logout: "Wyloguj", nick_ph: "Twój nick...", copied: "SKOPIOWANO!" },
+        en: { h_smart: "Intelligent Assistant", b_back: "← BACK", l_welc: "Welcome to Hub", ch_h: "Changelog v8.9 Titan", phs: ["Paste something...", "Give me code...", "I'll guess what to do..."], login: "Login", logout: "Logout", nick_ph: "Your nickname...", copied: "COPIED!" }
+    };
+
+    const appDict = {
+        pl: { add: "DODAJ", clean: "WYCZYŚĆ", upper: "WIELKIE", lower: "małe", beautify: "UPIĘKSZ JSON", gen: "GENERUJ", copy: "KOPIUJ", convert: "PRZELICZ", compare: "PORÓWNAJ", send: "WYŚLIJ", del: "USUŃ", start: "START", stop: "STOP", reset: "RESET", res: "Wynik", ph_txt: "Wklej tekst...", ph_task: "Zadanie...", ph_url: "Wklej URL obrazka...", ph_hook: "Webhook URL...", ph_msg: "Wiadomość..." },
+        en: { add: "ADD", clean: "CLEAN", upper: "UPPER", lower: "lower", beautify: "BEAUTIFY JSON", gen: "GENERATE", copy: "COPY", convert: "CONVERT", compare: "COMPARE", send: "SEND", del: "DELETE", start: "START", stop: "STOP", reset: "RESET", res: "Result", ph_txt: "Paste text...", ph_task: "Task...", ph_url: "Paste image URL...", ph_hook: "Webhook URL...", ph_msg: "Message..." }
+    };
+
+    let phIdx = 0;
+    const smartInput = document.getElementById('smartInput');
+    setInterval(() => {
+        phIdx = (phIdx + 1) % dict[lang].phs.length;
+        smartInput.placeholder = dict[lang].phs[phIdx];
+    }, 3000);
+
+    function renderLobby() {
+        const lobby = document.getElementById('lobby');
+        lobby.innerHTML = apps.map((app, i) => `
+            <div class="card" onclick="openApp('${app.id}')" style="animation: fadeIn 0.3s ease ${i*0.05}s forwards; opacity:0;">
+                <i>${app.icon}</i>
+                <h3>${app[lang][0]}</h3>
+                <p>${app[lang][1]}</p>
+            </div>
+        `).join('');
+        document.getElementById('h-smart').innerText = dict[lang].h_smart;
+        document.getElementById('b-back').innerText = dict[lang].b_back;
+        document.getElementById('l-welc').innerText = dict[lang].l_welc;
+        document.getElementById('ch-h').innerText = dict[lang].ch_h;
+        document.getElementById('userNameIn').placeholder = dict[lang].nick_ph;
+        document.getElementById('btn-login-fin').innerText = dict[lang].login;
+        smartInput.placeholder = dict[lang].phs[phIdx];
+        updateUI();
+        if(currentApp) openApp(currentApp); 
+    }
+
+    function toggleLang() { lang = lang === 'pl' ? 'en' : 'pl'; renderLobby(); }
+    function handleAuth() { if(user) { user=''; localStorage.removeItem('hubUser'); updateUI(); } else { document.getElementById('loginOverlay').style.display='flex'; } }
+    function finishLogin() { const n = document.getElementById('userNameIn').value; if(n) { user=n; localStorage.setItem('hubUser', n); closeModals(); updateUI(); } }
+    function closeModals() { document.querySelectorAll('.overlay').forEach(o => o.style.display='none'); }
+    
+    function updateUI() { 
+        document.getElementById('welcomeMsg').innerText = user ? (lang==='pl'?`Cześć, ${user}!`:`Hi, ${user}!`) : ""; 
+        document.getElementById('authBtn').innerText = user ? dict[lang].logout : dict[lang].login; 
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg || dict[lang].copied;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    async function safeCopy(txt) {
+        if(!txt) return;
+        await navigator.clipboard.writeText(txt);
+        showToast();
+    }
+
+    function analyzeInput(v) { 
+        if(v.startsWith('#') && v.length >= 4) openApp('col', v); 
+        else if(v.startsWith('{') || v.startsWith('[')) openApp('json', v);
+        else if(v.length > 50) openApp('text', v);
+    }
+
+    function openApp(id, val = '') {
+        currentApp = id;
+        window.scrollTo(0,0);
+        document.getElementById('main-content').style.display = 'none';
+        document.getElementById('app-view').style.display = 'block';
+        const container = document.getElementById('app-container');
+        const app = apps.find(a => a.id === id);
+        const t = appDict[lang];
+
+        container.innerHTML = `<h3 style="font-size:2rem; margin-top:0;">${app[lang][0]}</h3>`;
+
+        if(id === 'note') { container.innerHTML += `<textarea id="nt" oninput="localStorage.setItem('hubNote', this.value)" style="height:400px" placeholder="...">${localStorage.getItem('hubNote')||''}</textarea>`; }
+        else if(id === 'todo') { container.innerHTML += `<div style="display:flex; gap:10px; margin-bottom:20px;"><input type="text" id="ti" placeholder="${t.ph_task}"><button class="btn btn-primary" onclick="addT()">${t.add}</button></div><div id="tl"></div>`; renderT(); }
+        else if(id === 'text') { container.innerHTML += `<textarea id="txt_i" style="height:300px" placeholder="${t.ph_txt}">${val}</textarea><div style="display:flex; gap:10px;"><button class="btn btn-primary" onclick="cleanT('upper')">${t.upper}</button><button class="btn btn-primary" onclick="cleanT('lower')">${t.lower}</button></div>`; }
+        else if(id === 'json') { container.innerHTML += `<textarea id="ji" style="height:300px">${val}</textarea><button class="btn btn-primary" onclick="formatJ()">${t.beautify}</button>`; }
+        else if(id === 'pass') { container.innerHTML += `<div id="po" class="res-big" style="cursor:pointer" onclick="safeCopy(this.innerText)">****</div><button class="btn btn-primary" style="width:100%" onclick="genP()">${t.gen}</button>`; }
+        else if(id === 'col') { container.innerHTML += `<div id="cp" onclick="safeCopy(this.innerText)" style="height:200px; border-radius:20px; background:#007bff; display:flex; align-items:center; justify-content:center; font-size:3rem; font-weight:900; text-shadow:0 2px 10px rgba(0,0,0,0.3); cursor:pointer;">#007BFF</div><button class="btn btn-primary" style="width:100%; margin-top:20px;" onclick="newCol('${val}')">${t.gen}</button>`; if(val) newCol(val); }
+        else if(id === 'b64') { container.innerHTML += `<textarea id="b64i" style="height:150px" placeholder="Unicode Text"></textarea><textarea id="b64o" style="height:150px" readonly placeholder="${t.res}"></textarea><div style="display:flex; gap:10px;"><button class="btn btn-primary" onclick="runB64('e')">Encode</button><button class="btn btn-primary" onclick="runB64('d')">Decode</button></div>`; }
+        else if(id === 'diff') { container.innerHTML += `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><textarea id="diff1" placeholder="A" style="height:200px"></textarea><textarea id="diff2" placeholder="B" style="height:200px"></textarea></div><button class="btn btn-primary" style="width:100%" onclick="runDiff()">${t.compare}</button><div id="diffOutput" class="preview-box" style="margin-top:20px; display:none; white-space:pre;"></div>`; }
+        else if(id === 'md') { container.innerHTML += `<textarea id="mdi" style="height:250px" oninput="runMD()" placeholder="Markdown..."></textarea><div id="mdo" class="preview-box"></div>`; }
+        else if(id === 'calc') { container.innerHTML += `<input type="text" id="ci" placeholder="e.g. 100 * 1.23"><div id="co" class="res-big" style="font-size:3.5rem">= 0</div><button class="btn btn-primary" style="width:100%" onclick="runCalc()">${t.convert}</button>`; }
+        else if(id === 'short') { container.innerHTML += `<input type="text" id="s_in" placeholder="https://example.com"><button class="btn btn-primary" style="width:100%" onclick="runShort()">${t.gen}</button><div id="s_out" class="preview-box" style="display:none; cursor:pointer; min-height:50px;" onclick="safeCopy(this.innerText)"></div>`; }
+        else if(id === 'stop') { container.innerHTML += `<div id="sv" class="res-big">00:00</div><div style="display:flex; gap:10px; justify-content:center;"><button class="btn btn-primary" onclick="runStop('s')">${t.start}</button><button class="btn" onclick="runStop('t')">${t.stop}</button><button class="btn" onclick="runStop('r')">${t.reset}</button></div>`; }
+        else if(id === 'img') { container.innerHTML += `<input type="text" id="img_u" placeholder="${t.ph_url}" oninput="document.getElementById('img_p').src=this.value"><div class="preview-box" style="text-align:center"><img id="img_p" style="max-width:100%; border-radius:10px;"></div>`; }
+        else if(id === 'svg') { container.innerHTML += `<textarea id="svgi" placeholder="<svg>...</svg>" oninput="document.getElementById('svgp').innerHTML=this.value"></textarea><div id="svgp" class="preview-box"></div>`; }
+        else if(id === 'hook') { container.innerHTML += `<input type="text" id="h_u" placeholder="${t.ph_hook}"><textarea id="h_m" placeholder="${t.ph_msg}"></textarea><button class="btn btn-primary" style="width:100%" onclick="runHook()">${t.send}</button>`; }
+        else if(id === 'unit') {
+            container.innerHTML += `
+                <div style="display:flex; gap:10px;"><input type="number" id="uv" value="1">
+                <select id="ut">
+                    <option value="m_ft">M -> FT</option><option value="ft_m">FT -> M</option>
+                    <option value="cm_in">CM -> IN</option><option value="in_cm">IN -> CM</option>
+                    <option value="km_mi">KM -> MI</option><option value="mi_km">MI -> KM</option>
+                    <option value="kg_lb">KG -> LB</option><option value="lb_kg">LB -> KG</option>
+                </select></div><button class="btn btn-primary" style="width:100%" onclick="runUnit()">${t.convert}</button><div id="uo" class="res-big">3.28</div>`;
+        }
+        else if(id === 'hash') { container.innerHTML += `<textarea id="hi"></textarea><input type="text" id="ho" readonly placeholder="SHA-256"><button class="btn btn-primary" style="width:100%" onclick="runHash()">${t.gen}</button>`; }
+    }
+
+    function goHome() { currentApp = null; document.getElementById('main-content').style.display = 'block'; document.getElementById('app-view').style.display = 'none'; runStop('r'); }
+
+    // Logic
+    function addT() { const v = document.getElementById('ti').value; if(!v) return; const t = JSON.parse(localStorage.getItem('hubTasks')||'[]'); t.push(v); localStorage.setItem('hubTasks', JSON.stringify(t)); document.getElementById('ti').value = ''; renderT(); }
+    function renderT() { const t = JSON.parse(localStorage.getItem('hubTasks')||'[]'); document.getElementById('tl').innerHTML = t.map((x, i) => `<div class="todo-row"><span>${x}</span><button onclick="delT(${i})" style="color:#ff4444; background:none; border:none; cursor:pointer; font-weight:800;">${appDict[lang].del}</button></div>`).join(''); }
+    function delT(i) { const t = JSON.parse(localStorage.getItem('hubTasks')||'[]'); t.splice(i, 1); localStorage.setItem('hubTasks', JSON.stringify(t)); renderT(); }
+    function cleanT(m) { const i = document.getElementById('txt_i'); i.value = m==='upper' ? i.value.toUpperCase() : i.value.toLowerCase(); }
+    function formatJ() { const i = document.getElementById('ji'); try { i.value = JSON.stringify(JSON.parse(i.value), null, 4); } catch(e) { alert("JSON Error!"); }}
+    function genP() { const p = Math.random().toString(36).slice(-8).toUpperCase() + Math.floor(Math.random()*99) + "!"; document.getElementById('po').innerText = p; safeCopy(p); }
+    function newCol(f) { const c = (f && f.startsWith('#')) ? f : '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0'); const d = document.getElementById('cp'); if(d){ d.style.background = c; d.innerText = c.toUpperCase(); } safeCopy(c); }
+    function runB64(m) { const i = document.getElementById('b64i'), o = document.getElementById('b64o'); try { o.value = m==='e' ? btoa(unescape(encodeURIComponent(i.value))) : decodeURIComponent(escape(atob(i.value))); } catch(e) { o.value = "Error!"; } }
+    function runDiff() { const t1 = document.getElementById('diff1').value, t2 = document.getElementById('diff2').value, o = document.getElementById('diffOutput'); o.innerText = (t1 === t2) ? (lang==='pl'?"Teksty są identyczne":"Texts are identical") : (lang==='pl'?"Znaleziono różnice":"Differences found"); o.style.display = 'block'; }
+    function runMD() { document.getElementById('mdo').innerHTML = marked.parse(document.getElementById('mdi').value); }
+    function runCalc() { try { document.getElementById('co').innerText = "= " + eval(document.getElementById('ci').value.replace(/[^-()\d/*+.]/g, '')); } catch(e) {}}
+    function runStop(m) { if(m==='s') { if(stopwatchInterval) return; stopwatchInterval = setInterval(() => { stopwatchTime++; const s=stopwatchTime%60, min=Math.floor(stopwatchTime/60); document.getElementById('sv').innerText = `${min<10?'0':''}${min}:${s<10?'0':''}${s}`; }, 1000); } else if(m==='t') { clearInterval(stopwatchInterval); stopwatchInterval = null; } else { clearInterval(stopwatchInterval); stopwatchInterval = null; stopwatchTime=0; if(document.getElementById('sv')) document.getElementById('sv').innerText="00:00"; } }
+    function runUnit() { const v = parseFloat(document.getElementById('uv').value), t = document.getElementById('ut').value, o = document.getElementById('uo'); let r = 0; if(t==='m_ft') r=v*3.28084; else if(t==='ft_m') r=v/3.28084; else if(t==='cm_in') r=v/2.54; else if(t==='in_cm') r=v*2.54; else if(t==='km_mi') r=v*0.621371; else if(t==='mi_km') r=v/0.621371; else if(t==='kg_lb') r=v*2.20462; else if(t==='lb_kg') r=v/2.20462; o.innerText = r.toFixed(2); }
+    async function runHash() { const i = document.getElementById('hi').value; if(!i) return; const b = new TextEncoder().encode(i); const h = await crypto.subtle.digest('SHA-256', b); document.getElementById('ho').value = Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+    
+    async function runShort() {
+        const i = document.getElementById('s_in').value; if(!i) return;
+        try {
+            const res = await fetch(`https://tinyurl.com/api-create?url=${encodeURIComponent(i)}`);
+            const url = await res.text();
+            const out = document.getElementById('s_out');
+            out.innerText = url; out.style.display = 'block';
+            safeCopy(url);
+        } catch(e) { alert("Shortener Error!"); }
+    }
+
+    async function runHook() {
+        const u = document.getElementById('h_u').value, m = document.getElementById('h_m').value;
+        if(!u || !m) return;
+        try {
+            await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: m }) });
+            showToast("Wysłano / Sent!");
+        } catch(e) { alert("Webhook Error!"); }
+    }
+
+    renderLobby();
+</script>
+</body>
+</html>
